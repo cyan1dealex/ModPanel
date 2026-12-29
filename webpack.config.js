@@ -16,13 +16,21 @@ module.exports = {
             {
                 test: /\.(js|jsx)$/,
                 exclude: /node_modules/,
+                type: 'javascript/auto',
                 use: 'babel-loader',
+            },
+            {
+                test: /\.css$/i,
+                use: ['style-loader', 'css-loader'],
             },
         ],
     },
 
     resolve: {
         extensions: ['.js', '.jsx'],
+        alias: {
+            '@': path.resolve(__dirname, 'src'),
+        },
     },
 
     devServer: {
@@ -30,6 +38,5 @@ module.exports = {
             directory: path.resolve(__dirname, 'public'),
         },
         port: 3000,
-        open: true,
     },
 };
