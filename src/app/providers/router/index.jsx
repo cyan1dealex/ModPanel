@@ -1,9 +1,10 @@
 import { createBrowserRouter } from 'react-router-dom';
 
-import AppLayout from '@/app/layouts/AppLayout';
-import DashboardPage from '@/pages/dashboard';
+import { AppLayout } from '@/app/layouts/AppLayout';
+import { DashboardPage } from '@/pages/dashboard';
+import { PostsPage } from '@/pages/posts';
 
-const router = createBrowserRouter([
+export const router = createBrowserRouter([
     {
         path: '/',
         element: <AppLayout />,
@@ -12,8 +13,10 @@ const router = createBrowserRouter([
                 index: true,
                 element: <DashboardPage />,
             },
+            {
+                path: 'posts',
+                element: <PostsPage />,
+            },
         ],
     },
 ]);
-
-export default router;
