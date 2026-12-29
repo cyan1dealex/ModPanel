@@ -51,5 +51,6 @@ module.exports = {
             directory: path.resolve(__dirname, 'public'),
         },
         port: 3000,
+        historyApiFallback: true,
     },
 };
