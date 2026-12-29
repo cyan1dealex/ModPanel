@@ -1,13 +1,7 @@
-import { Header } from '../widgets/header';
+import { RouterProvider } from 'react-router-dom';
+
+import router from '@/app/providers/router';
 
 export const App = () => {
-    return (
-        <div>
-            <Header />
-            <main>
-                <h1>Dashboard</h1>
-                <p>Welcome to ModPanel</p>
-            </main>
-        </div>
-    );
+    return <RouterProvider router={router} />;
 };
