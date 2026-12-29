@@ -1,16 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { getPosts } from '@/entities/post';
-import { PostsList } from '@/entities/post';
-import { PostsSearch } from '@/features/post-search';
+import { getPosts } from "@/entities/post";
+import { PostsList } from "@/entities/post";
+import { PostsSearch } from "@/features/post-search";
+import { PostStatusFilter } from "@/features/post-filter";
 
-import styles from './PostsPage.module.css';
+import styles from "./PostsPage.module.css";
 
 export const PostsPage = () => {
     const [posts, setPosts] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [searchQuery, setSearchQuery] = useState('');
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedStatus, setSelectedStatus] = useState("all");
+
+    const [moderation, setModeration] = useState({
+        1: { status: "approved", reason: null },
+        2: { status: "rejected", reason: "Inappropriate content" },
+    });
 
     const loadPosts = async () => {
         try {
@@ -37,9 +45,17 @@ export const PostsPage = () => {
         const title = post.title.toLowerCase();
         const body = post.body.toLowerCase();
 
-        return (
-            title.includes(normalizedQuery) || body.includes(normalizedQuery)
-        );
+        const matchesSearch =
+            title.includes(normalizedQuery) ||
+            body.includes(normalizedQuery);
+
+        const postStatus = moderation[post.id]?.status ?? "pending";
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            postStatus === selectedStatus;
+
+        return matchesSearch && matchesStatus;
     });
 
     if (isLoading) {
@@ -75,21 +91,31 @@ export const PostsPage = () => {
     return (
         <section className={styles.postsPage}>
             <div className={styles.heading}>
-                <div className={styles.left}>
-                    <h1 className={styles.title}>Posts</h1>
+                <h1 className={styles.title}>Posts</h1>
 
-                    <p className={styles.description}>
-                        Manage and moderate publications
-                    </p>
-                </div>
+                <p className={styles.description}>
+                    Manage and moderate publications
+                </p>
+            </div>
 
-                <PostsSearch value={searchQuery} onChange={setSearchQuery} />
+            <div className={styles.toolbar}>
+                <PostsSearch
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                />
+
+                <PostStatusFilter
+                    value={selectedStatus}
+                    onChange={setSelectedStatus}
+                />
             </div>
 
             {filteredPosts.length > 0 ? (
                 <PostsList posts={filteredPosts} />
             ) : (
-                <p className={styles.state}>No posts match your search.</p>
+                <p className={styles.state}>
+                    No posts match your search and selected filter.
+                </p>
             )}
         </section>
     );
