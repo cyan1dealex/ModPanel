@@ -1,11 +1,15 @@
+
 import { useEffect, useState } from "react";
 
 import { getPosts } from "@/entities/post";
 import { PostsList } from "@/entities/post";
 import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
+import { Pagination } from "@/shared/ui/pagination";
 
 import styles from "./PostsPage.module.css";
+
+const POSTS_PER_PAGE = 10;
 
 export const PostsPage = () => {
     const [posts, setPosts] = useState([]);
@@ -14,6 +18,7 @@ export const PostsPage = () => {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedStatus, setSelectedStatus] = useState("all");
+    const [currentPage, setCurrentPage] = useState(1);
 
     const [moderation, setModeration] = useState({
         1: { status: "approved", reason: null },
@@ -75,6 +80,17 @@ export const PostsPage = () => {
         return matchesSearch && matchesStatus;
     });
 
+    const totalPages = Math.ceil(
+        filteredPosts.length / POSTS_PER_PAGE
+    );
+
+    const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+
+    const paginatedPosts = filteredPosts.slice(
+        startIndex,
+        startIndex + POSTS_PER_PAGE
+    );
+
     if (isLoading) {
         return (
             <section className={styles.postsPage}>
@@ -118,18 +134,32 @@ export const PostsPage = () => {
             <div className={styles.toolbar}>
                 <PostsSearch
                     value={searchQuery}
-                    onChange={setSearchQuery}
+                    onChange={(value) => {
+                        setSearchQuery(value);
+                        setCurrentPage(1);
+                    }}
                 />
 
                 <PostStatusFilter
                     value={selectedStatus}
-                    onChange={setSelectedStatus}
+                    onChange={(value) => {
+                        setSelectedStatus(value);
+                        setCurrentPage(1);
+                    }}
                     counts={statusCounts}
                 />
             </div>
 
-            {filteredPosts.length > 0 ? (
-                <PostsList posts={filteredPosts} />
+            {paginatedPosts.length > 0 ? (
+                <>
+                    <PostsList posts={paginatedPosts} />
+
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
+                    />
+                </>
             ) : (
                 <p className={styles.state}>
                     No posts match your search and selected filter.
