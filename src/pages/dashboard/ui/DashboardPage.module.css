@@ -1,0 +1,14 @@
+.dashboardPage {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.title {
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-2xl);
+}
+
+.description {
+    color: var(--color-text-secondary);
+}

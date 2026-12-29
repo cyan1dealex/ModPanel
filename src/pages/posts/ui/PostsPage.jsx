@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { getPosts } from '@/entities/post';
 import { PostsList } from '@/entities/post';
 
+import styles from './PostsPage.module.css';
+
 export const PostsPage = () => {
     const [posts, setPosts] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -28,26 +30,42 @@ export const PostsPage = () => {
     }, []);
 
     if (isLoading) {
-        return <p>Loading posts...</p>;
+        return (
+            <section className={styles.postsPage}>
+                <p className={styles.state}>Loading posts...</p>
+            </section>
+        );
     }
 
     if (error) {
         return (
-            <div>
-                <p>Error: {error}</p>
-                <button onClick={loadPosts}>Retry</button>
-            </div>
+            <section className={styles.postsPage}>
+                <div className={styles.state}>
+                    <p className={styles.error}>Error: {error}</p>
+                    <button className={styles.retry} onClick={loadPosts}>
+                        Retry
+                    </button>
+                </div>
+            </section>
         );
     }
 
     if (posts.length === 0) {
-        return <p>No posts found.</p>;
+        return (
+            <section className={styles.postsPage}>
+                <p className={styles.state}>No posts found.</p>
+            </section>
+        );
     }
 
     return (
-        <section>
-            <h1>Posts</h1>
-            <p>Manage and moderate publications</p>
+        <section className={styles.postsPage}>
+            <div className={styles.heading}>
+                <h1 className={styles.title}>Posts</h1>
+                <p className={styles.description}>
+                    Manage and moderate publications
+                </p>
+            </div>
 
             <PostsList posts={posts} />
         </section>

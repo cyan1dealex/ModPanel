@@ -11,7 +11,7 @@ export const AppLayout = () => {
             <div className="app-content">
                 <Header />
 
-                <main>
+                <main className="app-main">
                     <Outlet />
                 </main>
             </div>

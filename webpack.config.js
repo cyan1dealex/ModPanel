@@ -21,7 +21,20 @@ module.exports = {
             },
             {
                 test: /\.css$/i,
-                use: ['style-loader', 'css-loader'],
+                use: [
+                    'style-loader',
+                    {
+                        loader: 'css-loader',
+                        options: {
+                            modules: {
+                                auto: /\.module\.css$/i,
+                                namedExport: false,
+                                localIdentName:
+                                    '[name]__[local]--[hash:base64:5]',
+                            },
+                        },
+                    },
+                ],
             },
         ],
     },

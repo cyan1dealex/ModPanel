@@ -1,0 +1,22 @@
+#root {
+    min-height: 100vh;
+}
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--color-background);
+}
+
+.app-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-main {
+    flex: 1;
+    width: 100%;
+    padding: var(--spacing-xl);
+}
