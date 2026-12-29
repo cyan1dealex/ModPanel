@@ -20,6 +20,23 @@ export const PostsPage = () => {
         2: { status: "rejected", reason: "Inappropriate content" },
     });
 
+    const statusCounts = posts.reduce(
+        (counts, post) => {
+            const status = moderation[post.id]?.status ?? "pending";
+
+            counts[status] += 1;
+            counts.all += 1;
+
+            return counts;
+        },
+        {
+            all: 0,
+            pending: 0,
+            approved: 0,
+            rejected: 0,
+        }
+    );
+
     const loadPosts = async () => {
         try {
             setIsLoading(true);
@@ -107,6 +124,7 @@ export const PostsPage = () => {
                 <PostStatusFilter
                     value={selectedStatus}
                     onChange={setSelectedStatus}
+                    counts={statusCounts}
                 />
             </div>
 

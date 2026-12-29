@@ -8,7 +8,7 @@ const filters = [
     { label: "Rejected", value: "rejected" },
 ];
 
-export const PostStatusFilter = ({ value, onChange }) => {
+export const PostStatusFilter = ({ value, onChange, counts }) => {
     return (
         <div className={styles.filters}>
             {filters.map((filter) => (
@@ -24,6 +24,9 @@ export const PostStatusFilter = ({ value, onChange }) => {
                     aria-pressed={value === filter.value}
                 >
                     {filter.label}
+                    <span className={styles.count}>
+                        {counts[filter.value]}
+                    </span>
                 </button>
             ))}
         </div>
