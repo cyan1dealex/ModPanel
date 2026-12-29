@@ -11,6 +11,20 @@ module.exports = {
         clean: true,
     },
 
+    module: {
+        rules: [
+            {
+                test: /\.(js|jsx)$/,
+                exclude: /node_modules/,
+                use: 'babel-loader',
+            },
+        ],
+    },
+
+    resolve: {
+        extensions: ['.js', '.jsx'],
+    },
+
     devServer: {
         static: {
             directory: path.resolve(__dirname, 'public'),
