@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import styles from "./PostsList.module.css";
 
 export const PostsList = ({ posts, renderActions }) => {
@@ -7,7 +8,11 @@ export const PostsList = ({ posts, renderActions }) => {
                 <article className={styles.postCard} key={post.id}>
                     
                     <div>
-                        <h3 className={styles.postTitle}>{post.title}</h3>
+                        <h3 className={styles.postTitle}>
+                            <Link to={`/posts/${post.id}`}>
+                                {post.title}
+                            </Link>
+                        </h3>
 
                         <p className={styles.text}>{post.body}</p>
 

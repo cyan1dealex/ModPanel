@@ -25,9 +25,26 @@
 }
 
 .postTitle {
+    display: inline-flex;
+    position: relative;
     margin-bottom: var(--spacing-sm);
     font-size: var(--font-size-lg);
     font-weight: 600;
+}
+
+.postTitle::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-text-primary);
+    transition: width 0.3s ease;
+}
+
+.postTitle:hover::after {
+    width: 100%;
 }
 
 .text {

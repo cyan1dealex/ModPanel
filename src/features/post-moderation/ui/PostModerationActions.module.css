@@ -51,7 +51,7 @@
 .resetButton {
     align-self: flex-start;
     color: var(--color-text-secondary);
-    background: var(--color-background);
+    background: var(--color-warning-bg);
 }
 
 .rejectForm {
