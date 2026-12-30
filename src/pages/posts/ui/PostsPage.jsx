@@ -1,11 +1,11 @@
-
 import { useEffect, useState } from "react";
-
+import { useSelector } from "react-redux";
 import { getPosts } from "@/entities/post";
 import { PostsList } from "@/entities/post";
 import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
 import { Pagination } from "@/shared/ui/pagination";
+import { PostModerationActions } from "@/features/post-moderation";
 
 import styles from "./PostsPage.module.css";
 
@@ -20,10 +20,7 @@ export const PostsPage = () => {
     const [selectedStatus, setSelectedStatus] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
 
-    const [moderation, setModeration] = useState({
-        1: { status: "approved", reason: null },
-        2: { status: "rejected", reason: "Inappropriate content" },
-    });
+    const moderation = useSelector((state) => state.moderation);
 
     const statusCounts = posts.reduce(
         (counts, post) => {
@@ -152,7 +149,12 @@ export const PostsPage = () => {
 
             {paginatedPosts.length > 0 ? (
                 <>
-                    <PostsList posts={paginatedPosts} />
+                    <PostsList
+                        posts={paginatedPosts}
+                        renderActions={(post) => (
+                            <PostModerationActions postId={post.id} />
+                        )}
+                    />
 
                     <Pagination
                         currentPage={currentPage}
