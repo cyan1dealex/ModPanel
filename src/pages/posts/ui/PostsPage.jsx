@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
-import { getPosts } from "@/entities/post";
+
+import { useGetPostsQuery } from "@/entities/post";
 import { PostsList } from "@/entities/post";
 import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
@@ -12,13 +13,19 @@ import styles from "./PostsPage.module.css";
 const POSTS_PER_PAGE = 10;
 
 export const PostsPage = () => {
-    const [posts, setPosts] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedStatus, setSelectedStatus] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
+
+    const {
+        data,
+        isLoading,
+        isError,
+        error,
+        refetch,
+    } = useGetPostsQuery();
+
+    const posts = data?.posts ?? [];
 
     const moderation = useSelector((state) => state.moderation);
 
@@ -38,25 +45,6 @@ export const PostsPage = () => {
             rejected: 0,
         }
     );
-
-    const loadPosts = async () => {
-        try {
-            setIsLoading(true);
-            setError(null);
-
-            const data = await getPosts();
-
-            setPosts(data.posts);
-        } catch (error) {
-            setError(error.message);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadPosts();
-    }, []);
 
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -96,13 +84,23 @@ export const PostsPage = () => {
         );
     }
 
-    if (error) {
+    if (isError) {
+        const errorMessage =
+            error?.data?.message ||
+            error?.error ||
+            "Failed to load posts.";
+
         return (
             <section className={styles.postsPage}>
                 <div className={styles.state}>
-                    <p className={styles.error}>Error: {error}</p>
+                    <p className={styles.error}>
+                        Error: {errorMessage}
+                    </p>
 
-                    <button className={styles.retry} onClick={loadPosts}>
+                    <button
+                        className={styles.retry}
+                        onClick={refetch}
+                    >
                         Retry
                     </button>
                 </div>

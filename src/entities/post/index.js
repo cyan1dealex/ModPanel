@@ -1,2 +1,6 @@
-export { getPosts, getPostById } from "./api/postsApi";
 export { PostsList } from './ui/PostsList/PostsList';
+export {
+    useGetPostsQuery,
+    useGetPostByIdQuery,
+    postsApi,
+} from "./api/postsApiSlice";

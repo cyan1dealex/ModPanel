@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+
 import { Link, useParams } from "react-router-dom";
 
-import { getPostById } from "@/entities/post";
+import { useGetPostByIdQuery } from "@/entities/post";
 import { PostModerationActions } from "@/features/post-moderation";
 
 import styles from "./PostDetailsPage.module.css";
@@ -9,34 +9,28 @@ import styles from "./PostDetailsPage.module.css";
 export const PostDetailsPage = () => {
     const { postId } = useParams();
 
-    const [post, setPost] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        const fetchPost = async () => {
-            try {
-                setIsLoading(true);
-                setError(null);
-
-                const data = await getPostById(postId);
-                setPost(data);
-            } catch (error) {
-                setError(error.message);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchPost();
-    }, [postId]);
+    const {
+        data: post,
+        isLoading,
+        isError,
+        error,
+    } = useGetPostByIdQuery(postId);
 
     if (isLoading) {
         return <p>Loading publication...</p>;
     }
 
-    if (error) {
-        return <p className={styles.error}>Error: {error}</p>;
+    if (isError) {
+        const errorMessage =
+            error?.data?.message ||
+            error?.error ||
+            "Failed to load publication.";
+
+        return (
+            <p className={styles.error}>
+                Error: {errorMessage}
+            </p>
+        );
     }
 
     if (!post) {
