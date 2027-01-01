@@ -1,5 +1,5 @@
 
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 
 import { useGetPostByIdQuery } from "@/entities/post";
 import { PostModerationActions } from "@/features/post-moderation";
@@ -8,6 +8,7 @@ import styles from "./PostDetailsPage.module.css";
 
 export const PostDetailsPage = () => {
     const { postId } = useParams();
+    const location = useLocation();
 
     const {
         data: post,
@@ -39,7 +40,10 @@ export const PostDetailsPage = () => {
 
     return (
         <section className={styles.page}>
-            <Link to="/posts" className={styles.backLink}>
+            <Link
+                to={`/posts${location.search}`}
+                className={styles.backLink}
+            >
                 &larr; Back to posts
             </Link>
 

@@ -1,26 +1,32 @@
-import { useState } from "react";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 
 import { useGetPostsQuery, PostsList } from "@/entities/post";
 import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
-import { Pagination } from "@/shared/ui/pagination";
 import { PostModerationActions } from "@/features/post-moderation";
+import { Pagination } from "@/shared/ui/pagination";
 import { useDebounce } from "@/shared/hooks/useDebounce";
+
+import { PostsSkeleton } from "./PostsSkeleton";
 
 import styles from "./PostsPage.module.css";
 
 const POSTS_PER_PAGE = 10;
 
 export const PostsPage = () => {
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedStatus, setSelectedStatus] = useState("all");
-    const [currentPage, setCurrentPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // get values from URL
+    const currentPage = Number(searchParams.get("page")) || 1;
+    const searchQuery = searchParams.get("search") || "";
+    const selectedStatus = searchParams.get("status") || "all";
 
     const debouncedSearchQuery = useDebounce(searchQuery);
 
     const moderation = useSelector((state) => state.moderation);
 
+    // calculate API pagination
     const isStatusFilterActive = selectedStatus !== "all";
 
     const limit = isStatusFilterActive ? 0 : POSTS_PER_PAGE;
@@ -28,10 +34,10 @@ export const PostsPage = () => {
         ? 0
         : (currentPage - 1) * POSTS_PER_PAGE;
 
+    // get posts from API
     const {
         data,
         isLoading,
-        isFetching,
         isError,
         error,
         refetch,
@@ -41,6 +47,7 @@ export const PostsPage = () => {
         searchQuery: debouncedSearchQuery,
     });
 
+    // get all posts for status counts
     const { data: allSearchData } = useGetPostsQuery({
         limit: 0,
         skip: 0,
@@ -48,77 +55,96 @@ export const PostsPage = () => {
     });
 
     const posts = data?.posts ?? [];
-
     const postsForCounts = allSearchData?.posts ?? posts;
 
-    const statusCounts = postsForCounts.reduce(
-        (counts, post) => {
-            const status = moderation[post.id]?.status ?? "pending";
+    // calculate status counts
+    const statusCounts = {
+        all: postsForCounts.length,
+        pending: 0,
+        approved: 0,
+        rejected: 0,
+    };
 
-            counts[status] += 1;
-            counts.all += 1;
+    postsForCounts.forEach((post) => {
+        const status = moderation[post.id]?.status || "pending";
 
-            return counts;
-        },
-        {
-            all: 0,
-            pending: 0,
-            approved: 0,
-            rejected: 0,
-        }
-    );
-
-    const filteredPosts = posts.filter((post) => {
-        const postStatus = moderation[post.id]?.status ?? "pending";
-
-        return (
-            selectedStatus === "all" ||
-            postStatus === selectedStatus
-        );
+        statusCounts[status] += 1;
     });
 
-    const visiblePosts = isStatusFilterActive
-        ? filteredPosts.slice(
-            (currentPage - 1) * POSTS_PER_PAGE,
-            currentPage * POSTS_PER_PAGE
-        )
-        : filteredPosts;
+    // filter posts by status
+    const filteredPosts = posts.filter((post) => {
+        const status = moderation[post.id]?.status || "pending";
 
-    const totalItems = isStatusFilterActive
-        ? filteredPosts.length
-        : data?.total ?? 0;
+        return selectedStatus === "all" || status === selectedStatus;
+    });
+
+    // get posts for current page
+    let visiblePosts = filteredPosts;
+
+    if (isStatusFilterActive) {
+        const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+        const endIndex = startIndex + POSTS_PER_PAGE;
+
+        visiblePosts = filteredPosts.slice(startIndex, endIndex);
+    }
+
+    // calculate total pages
+    let totalItems = data?.total || 0;
+
+    if (isStatusFilterActive) {
+        totalItems = filteredPosts.length;
+    }
 
     const totalPages = Math.ceil(totalItems / POSTS_PER_PAGE);
 
-    const isSearchDebouncing = searchQuery !== debouncedSearchQuery;
-
-    const isUpdating = isFetching || isSearchDebouncing;
-
+    // search handler
     const handleSearchChange = (value) => {
-        setSearchQuery(value);
-        setCurrentPage(1);
-    };
+        const params = new URLSearchParams();
 
-    const handleStatusChange = (value) => {
-        setSelectedStatus(value);
-        setCurrentPage(1);
-    };
-
-    const handlePageChange = (page) => {
-        if (page < 1 || page > totalPages) {
-            return;
+        if (value) {
+            params.set("search", value);
         }
 
-        setCurrentPage(page);
+        if (selectedStatus !== "all") {
+            params.set("status", selectedStatus);
+        }
+
+        setSearchParams(params, { replace: true });
     };
 
-    if (isLoading) {
-        return (
-            <section className={styles.postsPage}>
-                <p className={styles.state}>Loading posts...</p>
-            </section>
-        );
-    }
+    // status filter handler
+    const handleStatusChange = (value) => {
+        const params = new URLSearchParams();
+
+        if (searchQuery) {
+            params.set("search", searchQuery);
+        }
+
+        if (value !== "all") {
+            params.set("status", value);
+        }
+
+        setSearchParams(params);
+    };
+
+    // pagination handler
+    const handlePageChange = (page) => {
+        const params = new URLSearchParams();
+
+        if (searchQuery) {
+            params.set("search", searchQuery);
+        }
+
+        if (selectedStatus !== "all") {
+            params.set("status", selectedStatus);
+        }
+
+        if (page > 1) {
+            params.set("page", page);
+        }
+
+        setSearchParams(params);
+    };
 
     if (isError) {
         const errorMessage =
@@ -168,15 +194,9 @@ export const PostsPage = () => {
                 />
             </div>
 
-            {isUpdating && (
-                <div className={styles.loadingDots} role="status" aria-label="Updating posts">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-            )}
+            {isLoading && <PostsSkeleton />}
 
-            {visiblePosts.length > 0 ? (
+            {!isLoading && visiblePosts.length > 0 && (
                 <>
                     <PostsList
                         posts={visiblePosts}
@@ -201,7 +221,9 @@ export const PostsPage = () => {
                         onPageChange={handlePageChange}
                     />
                 </>
-            ) : (
+            )}
+
+            {!isLoading && visiblePosts.length === 0 && (
                 <p className={styles.state}>
                     {posts.length === 0
                         ? "No posts found."

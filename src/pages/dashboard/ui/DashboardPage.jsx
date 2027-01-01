@@ -2,6 +2,8 @@ import { useSelector } from "react-redux";
 
 import { useGetPostsQuery } from "@/entities/post";
 
+import { DashboardSkeleton } from "./DashboardSkeleton";
+
 import styles from "./DashboardPage.module.css";
 
 export const DashboardPage = () => {
@@ -29,14 +31,6 @@ export const DashboardPage = () => {
 
     const pending = totalPosts - approved - rejected;
 
-    if (isLoading) {
-        return <p>Loading dashboard...</p>;
-    }
-
-    if (isError) {
-        return <p>Failed to load dashboard data.</p>;
-    }
-
     return (
         <section className={styles.dashboardPage}>
             <h1 className={styles.title}>Dashboard</h1>
@@ -45,27 +39,33 @@ export const DashboardPage = () => {
                 Welcome to ModPanel
             </p>
 
-            <div className={styles.stats}>
-                <div className={styles.statCard}>
-                    <p>Total posts</p>
-                    <strong>{totalPosts}</strong>
-                </div>
+            {isLoading ? (
+                <DashboardSkeleton />
+            ) : isError ? (
+                <p>Failed to load dashboard data.</p>
+            ) : (
+                <div className={styles.stats}>
+                    <div className={styles.statCard}>
+                        <p>Total posts</p>
+                        <strong>{totalPosts}</strong>
+                    </div>
 
-                <div className={styles.statCard}>
-                    <p>Pending</p>
-                    <strong>{pending}</strong>
-                </div>
+                    <div className={styles.statCard}>
+                        <p>Pending</p>
+                        <strong>{pending}</strong>
+                    </div>
 
-                <div className={styles.statCard}>
-                    <p>Approved</p>
-                    <strong>{approved}</strong>
-                </div>
+                    <div className={styles.statCard}>
+                        <p>Approved</p>
+                        <strong>{approved}</strong>
+                    </div>
 
-                <div className={styles.statCard}>
-                    <p>Rejected</p>
-                    <strong>{rejected}</strong>
+                    <div className={styles.statCard}>
+                        <p>Rejected</p>
+                        <strong>{rejected}</strong>
+                    </div>
                 </div>
-            </div>
+            )}
         </section>
     );
 };

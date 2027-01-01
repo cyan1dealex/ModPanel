@@ -43,7 +43,7 @@
 .active:hover {
     border-color: var(--color-primary);
     background-color: var(--color-primary-hover);
-    color: #ffffff;
+    color: #ffffff !important;
 }
 
 .ellipsis {
