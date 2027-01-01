@@ -6,6 +6,7 @@ import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
 import { Pagination } from "@/shared/ui/pagination";
 import { PostModerationActions } from "@/features/post-moderation";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 import styles from "./PostsPage.module.css";
 
@@ -16,25 +17,41 @@ export const PostsPage = () => {
     const [selectedStatus, setSelectedStatus] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
 
-    const skip = (currentPage - 1) * POSTS_PER_PAGE;
+    const debouncedSearchQuery = useDebounce(searchQuery);
+
+    const moderation = useSelector((state) => state.moderation);
+
+    const isStatusFilterActive = selectedStatus !== "all";
+
+    const limit = isStatusFilterActive ? 0 : POSTS_PER_PAGE;
+    const skip = isStatusFilterActive
+        ? 0
+        : (currentPage - 1) * POSTS_PER_PAGE;
 
     const {
         data,
+        isLoading,
         isFetching,
         isError,
         error,
         refetch,
     } = useGetPostsQuery({
-        limit: POSTS_PER_PAGE,
+        limit,
         skip,
-        searchQuery,
+        searchQuery: debouncedSearchQuery,
+    });
+
+    const { data: allSearchData } = useGetPostsQuery({
+        limit: 0,
+        skip: 0,
+        searchQuery: debouncedSearchQuery,
     });
 
     const posts = data?.posts ?? [];
 
-    const moderation = useSelector((state) => state.moderation);
+    const postsForCounts = allSearchData?.posts ?? posts;
 
-    const statusCounts = posts.reduce(
+    const statusCounts = postsForCounts.reduce(
         (counts, post) => {
             const status = moderation[post.id]?.status ?? "pending";
 
@@ -60,9 +77,48 @@ export const PostsPage = () => {
         );
     });
 
-    const totalPages = Math.ceil(
-        (data?.total ?? 0) / POSTS_PER_PAGE
-    );
+    const visiblePosts = isStatusFilterActive
+        ? filteredPosts.slice(
+            (currentPage - 1) * POSTS_PER_PAGE,
+            currentPage * POSTS_PER_PAGE
+        )
+        : filteredPosts;
+
+    const totalItems = isStatusFilterActive
+        ? filteredPosts.length
+        : data?.total ?? 0;
+
+    const totalPages = Math.ceil(totalItems / POSTS_PER_PAGE);
+
+    const isSearchDebouncing = searchQuery !== debouncedSearchQuery;
+
+    const isUpdating = isFetching || isSearchDebouncing;
+
+    const handleSearchChange = (value) => {
+        setSearchQuery(value);
+        setCurrentPage(1);
+    };
+
+    const handleStatusChange = (value) => {
+        setSelectedStatus(value);
+        setCurrentPage(1);
+    };
+
+    const handlePageChange = (page) => {
+        if (page < 1 || page > totalPages) {
+            return;
+        }
+
+        setCurrentPage(page);
+    };
+
+    if (isLoading) {
+        return (
+            <section className={styles.postsPage}>
+                <p className={styles.state}>Loading posts...</p>
+            </section>
+        );
+    }
 
     if (isError) {
         const errorMessage =
@@ -78,20 +134,13 @@ export const PostsPage = () => {
                     </p>
 
                     <button
+                        type="button"
                         className={styles.retry}
                         onClick={refetch}
                     >
                         Retry
                     </button>
                 </div>
-            </section>
-        );
-    }
-
-    if (isFetching) {
-        return (
-            <section className={styles.postsPage}>
-                <p className={styles.state}>Loading posts...</p>
             </section>
         );
     }
@@ -109,43 +158,55 @@ export const PostsPage = () => {
             <div className={styles.toolbar}>
                 <PostsSearch
                     value={searchQuery}
-                    onChange={(value) => {
-                        setSearchQuery(value);
-                        setCurrentPage(1);
-                    }}
+                    onChange={handleSearchChange}
                 />
 
                 <PostStatusFilter
                     value={selectedStatus}
-                    onChange={(value) => {
-                        setSelectedStatus(value);
-                        setCurrentPage(1);
-                    }}
+                    onChange={handleStatusChange}
                     counts={statusCounts}
                 />
             </div>
 
-            {filteredPosts.length > 0 ? (
-                <PostsList
-                    posts={filteredPosts}
-                    renderActions={(post) => (
-                        <PostModerationActions postId={post.id} />
-                    )}
-                />
+            {isUpdating && (
+                <div className={styles.loadingDots} role="status" aria-label="Updating posts">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            )}
+
+            {visiblePosts.length > 0 ? (
+                <>
+                    <PostsList
+                        posts={visiblePosts}
+                        renderActions={(post) => (
+                            <PostModerationActions postId={post.id} />
+                        )}
+                    />
+
+                    <div className={styles.paginationInfo}>
+                        <span>
+                            Page {currentPage} of {totalPages}
+                        </span>
+
+                        <span>
+                            {totalItems} posts found
+                        </span>
+                    </div>
+
+                    <Pagination
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={handlePageChange}
+                    />
+                </>
             ) : (
                 <p className={styles.state}>
                     {posts.length === 0
                         ? "No posts found."
-                        : "No posts match your selected status."}
+                        : "No posts match the selected status."}
                 </p>
-            )}
-
-            {totalPages > 1 && (
-                <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                />
             )}
         </section>
     );
