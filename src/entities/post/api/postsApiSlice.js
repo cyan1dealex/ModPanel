@@ -9,7 +9,15 @@ export const postsApi = createApi({
 
     endpoints: (builder) => ({
         getPosts: builder.query({
-            query: () => "/posts",
+            query: ({ limit, skip, searchQuery }) => {
+                const query = searchQuery.trim();
+
+                if (query) {
+                    return `/posts/search?q=${encodeURIComponent(query)}&limit=${limit}&skip=${skip}`;
+                }
+
+                return `/posts?limit=${limit}&skip=${skip}`;
+            },
         }),
 
         getPostById: builder.query({

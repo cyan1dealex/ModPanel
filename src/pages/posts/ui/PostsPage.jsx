@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
-import { useGetPostsQuery } from "@/entities/post";
-import { PostsList } from "@/entities/post";
+import { useGetPostsQuery, PostsList } from "@/entities/post";
 import { PostsSearch } from "@/features/post-search";
 import { PostStatusFilter } from "@/features/post-filter";
 import { Pagination } from "@/shared/ui/pagination";
@@ -17,13 +16,19 @@ export const PostsPage = () => {
     const [selectedStatus, setSelectedStatus] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
 
+    const skip = (currentPage - 1) * POSTS_PER_PAGE;
+
     const {
         data,
-        isLoading,
+        isFetching,
         isError,
         error,
         refetch,
-    } = useGetPostsQuery();
+    } = useGetPostsQuery({
+        limit: POSTS_PER_PAGE,
+        skip,
+        searchQuery,
+    });
 
     const posts = data?.posts ?? [];
 
@@ -46,43 +51,18 @@ export const PostsPage = () => {
         }
     );
 
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
     const filteredPosts = posts.filter((post) => {
-        const title = post.title.toLowerCase();
-        const body = post.body.toLowerCase();
-
-        const matchesSearch =
-            title.includes(normalizedQuery) ||
-            body.includes(normalizedQuery);
-
         const postStatus = moderation[post.id]?.status ?? "pending";
 
-        const matchesStatus =
+        return (
             selectedStatus === "all" ||
-            postStatus === selectedStatus;
-
-        return matchesSearch && matchesStatus;
+            postStatus === selectedStatus
+        );
     });
 
     const totalPages = Math.ceil(
-        filteredPosts.length / POSTS_PER_PAGE
+        (data?.total ?? 0) / POSTS_PER_PAGE
     );
-
-    const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-
-    const paginatedPosts = filteredPosts.slice(
-        startIndex,
-        startIndex + POSTS_PER_PAGE
-    );
-
-    if (isLoading) {
-        return (
-            <section className={styles.postsPage}>
-                <p className={styles.state}>Loading posts...</p>
-            </section>
-        );
-    }
 
     if (isError) {
         const errorMessage =
@@ -108,10 +88,10 @@ export const PostsPage = () => {
         );
     }
 
-    if (posts.length === 0) {
+    if (isFetching) {
         return (
             <section className={styles.postsPage}>
-                <p className={styles.state}>No posts found.</p>
+                <p className={styles.state}>Loading posts...</p>
             </section>
         );
     }
@@ -145,25 +125,27 @@ export const PostsPage = () => {
                 />
             </div>
 
-            {paginatedPosts.length > 0 ? (
-                <>
-                    <PostsList
-                        posts={paginatedPosts}
-                        renderActions={(post) => (
-                            <PostModerationActions postId={post.id} />
-                        )}
-                    />
-
-                    <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={setCurrentPage}
-                    />
-                </>
+            {filteredPosts.length > 0 ? (
+                <PostsList
+                    posts={filteredPosts}
+                    renderActions={(post) => (
+                        <PostModerationActions postId={post.id} />
+                    )}
+                />
             ) : (
                 <p className={styles.state}>
-                    No posts match your search and selected filter.
+                    {posts.length === 0
+                        ? "No posts found."
+                        : "No posts match your selected status."}
                 </p>
+            )}
+
+            {totalPages > 1 && (
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                />
             )}
         </section>
     );

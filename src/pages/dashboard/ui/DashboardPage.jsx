@@ -1,4 +1,3 @@
-
 import { useSelector } from "react-redux";
 
 import { useGetPostsQuery } from "@/entities/post";
@@ -10,26 +9,25 @@ export const DashboardPage = () => {
         data,
         isLoading,
         isError,
-    } = useGetPostsQuery();
+    } = useGetPostsQuery({
+        limit: 1,
+        skip: 0,
+        searchQuery: "",
+    });
 
     const moderation = useSelector((state) => state.moderation);
 
-    const posts = data?.posts ?? [];
+    const totalPosts = data?.total ?? 0;
 
-    const counts = posts.reduce(
-        (result, post) => {
-            const status = moderation[post.id]?.status ?? "pending";
+    const approved = Object.values(moderation).filter(
+        (item) => item.status === "approved"
+    ).length;
 
-            result[status] += 1;
+    const rejected = Object.values(moderation).filter(
+        (item) => item.status === "rejected"
+    ).length;
 
-            return result;
-        },
-        {
-            pending: 0,
-            approved: 0,
-            rejected: 0,
-        }
-    );
+    const pending = totalPosts - approved - rejected;
 
     if (isLoading) {
         return <p>Loading dashboard...</p>;
@@ -50,22 +48,22 @@ export const DashboardPage = () => {
             <div className={styles.stats}>
                 <div className={styles.statCard}>
                     <p>Total posts</p>
-                    <strong>{posts.length}</strong>
+                    <strong>{totalPosts}</strong>
                 </div>
 
                 <div className={styles.statCard}>
                     <p>Pending</p>
-                    <strong>{counts.pending}</strong>
+                    <strong>{pending}</strong>
                 </div>
 
                 <div className={styles.statCard}>
                     <p>Approved</p>
-                    <strong>{counts.approved}</strong>
+                    <strong>{approved}</strong>
                 </div>
 
                 <div className={styles.statCard}>
                     <p>Rejected</p>
-                    <strong>{counts.rejected}</strong>
+                    <strong>{rejected}</strong>
                 </div>
             </div>
         </section>
