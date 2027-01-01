@@ -42,6 +42,14 @@
 
 .active:hover {
     border-color: var(--color-primary);
-    background-color: var(--color-surface);
-    color: --color-primary;
+    background-color: var(--color-primary-hover);
+    color: #ffffff;
+}
+
+.ellipsis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    color: var(--color-text-secondary);
 }
