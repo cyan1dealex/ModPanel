@@ -19,10 +19,30 @@ export const PostDetailsPage = () => {
         isLoading,
         isError,
         error,
+        refetch,
     } = useGetPostByIdQuery(postId);
 
     if (isLoading) {
         return <PostDetailsSkeleton />;
+    }
+
+    if (isError && error?.status === 404) {
+        return (
+            <div className={styles.errorState}>
+                <h2>Publication not found</h2>
+
+                <p>
+                    The publication you're looking for doesn't exist.
+                </p>
+
+                <Link
+                    to={`/posts${location.search}`}
+                    className={styles.backLink}
+                >
+                    &larr; Back to posts
+                </Link>
+            </div>
+        );
     }
 
     if (isError) {
@@ -32,9 +52,19 @@ export const PostDetailsPage = () => {
             "Failed to load publication.";
 
         return (
-            <p className={styles.error}>
-                Error: {errorMessage}
-            </p>
+            <div className={styles.errorState}>
+                <p className={styles.error}>
+                    Error: {errorMessage}
+                </p>
+
+                <button
+                    type="button"
+                    className={styles.retryButton}
+                    onClick={refetch}
+                >
+                    Try again
+                </button>
+            </div>
         );
     }
 

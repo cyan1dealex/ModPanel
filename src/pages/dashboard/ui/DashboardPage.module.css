@@ -40,3 +40,19 @@
     font-size: var(--font-size-2xl);
     color: var(--color-text-primary);
 }
+
+.error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+}
+
+.error button {
+    padding: 8px 12px;
+    color: white;
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}

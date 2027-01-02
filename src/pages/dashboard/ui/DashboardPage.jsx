@@ -11,6 +11,7 @@ export const DashboardPage = () => {
         data,
         isLoading,
         isError,
+        refetch,
     } = useGetPostsQuery({
         limit: 1,
         skip: 0,
@@ -42,7 +43,16 @@ export const DashboardPage = () => {
             {isLoading ? (
                 <DashboardSkeleton />
             ) : isError ? (
-                <p>Failed to load dashboard data.</p>
+                <div className={styles.error}>
+                    <p>Failed to load dashboard data.</p>
+
+                    <button
+                        type="button"
+                        onClick={refetch}
+                    >
+                        Try again
+                    </button>
+                </div>
             ) : (
                 <div className={styles.stats}>
                     <div className={styles.statCard}>
