@@ -1,6 +1,6 @@
 .postsList {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-md);
 }
 
@@ -9,14 +9,13 @@
     flex-direction: column;
     justify-content: space-between;
     gap: var(--spacing-md);
+    min-width: 0;
     padding: var(--spacing-lg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-sm);
-    transition:
-        box-shadow 0.2s,
-        border-color 0.2s;
+    transition: box-shadow 0.2s, border-color 0.2s;
 }
 
 .postCard:hover {
@@ -37,9 +36,11 @@
 .postTitle {
     display: inline-flex;
     position: relative;
+    min-width: 0;
     margin: 0;
     font-size: var(--font-size-lg);
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .postTitle::after {
@@ -106,4 +107,31 @@
 .rejected {
     color: var(--color-danger);
     background-color: var(--color-danger-bg);
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .postsList {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .postCard {
+        padding: var(--spacing-md);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 400px) {
+    .postHeader {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .postTitle {
+        font-size: var(--font-size-md);
+    }
 }

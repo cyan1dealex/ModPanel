@@ -1,5 +1,6 @@
 .postsPage {
     width: 100%;
+    min-width: 0;
     margin: 0 auto;
 }
 
@@ -56,18 +57,18 @@
 .paginationInfo {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--spacing-md);
     margin-top: var(--spacing-lg);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
 }
 
-
-/* FOR SKELETONS */
+/* SKELETONS */
 
 .postsList {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-md);
 }
 
@@ -77,6 +78,7 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     min-height: 240px;
+    min-width: 0;
     padding: var(--spacing-lg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -166,5 +168,44 @@
     100% {
         transform: translateY(-10px);
         opacity: 0;
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 767px) {
+    .title {
+        font-size: var(--font-size-xl);
+    }
+
+    .postsList {
+        grid-template-columns: 1fr;
+    }
+
+    .postCard {
+        padding: var(--spacing-md);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .heading {
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .toolbar {
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+        width: 100%;
+    }
+
+    .paginationInfo {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .state {
+        padding: var(--spacing-md);
     }
 }

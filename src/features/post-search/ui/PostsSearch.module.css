@@ -21,9 +21,7 @@
     outline: none;
     color: var(--color-text-primary);
     background-color: var(--color-surface);
-    transition:
-        border-color 0.2s,
-        box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .input:focus {
@@ -33,4 +31,12 @@
 
 .input::placeholder {
     color: var(--color-text-secondary);
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .search {
+        max-width: none;
+    }
 }

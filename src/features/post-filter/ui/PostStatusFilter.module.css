@@ -1,8 +1,8 @@
-
 .filters {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-sm);
+    width: 100%;
 }
 
 .filter {
@@ -50,4 +50,22 @@
 .active .count {
     color: var(--color-primary);
     background-color: #ffffff;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .filters {
+        gap: 6px;
+    }
+
+    .filter {
+        flex: 1 1 auto;
+        padding: 0 10px;
+        font-size: var(--font-size-xs);
+    }
+
+    .count {
+        margin-left: 4px;
+    }
 }

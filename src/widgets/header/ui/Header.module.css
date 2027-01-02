@@ -31,6 +31,34 @@
 .indicator {
     width: 8px;
     height: 8px;
+    flex-shrink: 0;
     border-radius: 50%;
     background-color: var(--color-success);
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .header {
+        min-height: auto;
+        padding: var(--spacing-md);
+    }
+
+    .title {
+        font-size: var(--font-size-md);
+    }
+
+    .subtitle {
+        font-size: var(--font-size-xs);
+    }
+
+    .workspace {
+        font-size: var(--font-size-xs);
+    }
+}
+
+@media (max-width: 400px) {
+    .workspace {
+        display: none;
+    }
 }

@@ -6,7 +6,12 @@ export const Sidebar = () => {
     return (
         <aside className={styles.sidebar}>
             <div className={styles.brand}>
-                <div className={styles.logo}>M</div>
+                <img
+                    src="/icons/modpanel-logo.png"
+                    alt=""
+                    className={styles.logo}
+                />
+
                 <h2 className={styles.brandName}>ModPanel</h2>
             </div>
 

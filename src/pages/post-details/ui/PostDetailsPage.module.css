@@ -2,6 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    min-width: 0;
 }
 
 .backLink {
@@ -32,12 +33,14 @@
     margin: 0;
     color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
+    overflow-wrap: anywhere;
 }
 
 /* CONTENT */
 
 .content,
 .status {
+    min-width: 0;
     padding: var(--spacing-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -55,6 +58,7 @@
 .body {
     color: var(--color-text-secondary);
     line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
 .tags {
@@ -72,9 +76,11 @@
     font-size: var(--font-size-xs);
 }
 
+/* STATISTICS */
+
 .statistics {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--spacing-md);
     margin-top: var(--spacing-xl);
     padding-top: var(--spacing-lg);
@@ -85,6 +91,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    min-width: 0;
 }
 
 .statistics span {
@@ -137,10 +144,8 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
-
     overflow: hidden;
     overflow-wrap: anywhere;
-
     max-height: 80px;
     margin: 0;
     color: var(--color-danger);
@@ -194,4 +199,33 @@
 
 .retryButton:hover {
     background-color: var(--color-primary-hover);
+}
+
+/* TABLET */
+
+@media (max-width: 767px) {
+    .statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content,
+    .status {
+        padding: var(--spacing-md);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 400px) {
+    .title {
+        font-size: var(--font-size-xl);
+    }
+
+    .statistics {
+        gap: var(--spacing-md);
+    }
+
+    .statistics strong {
+        font-size: var(--font-size-md);
+    }
 }

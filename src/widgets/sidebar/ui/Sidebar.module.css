@@ -17,16 +17,12 @@
 }
 
 .logo {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    place-items: center;
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     border-radius: var(--radius-md);
-
-    color: #ffffff;
-    background-color: var(--color-primary);
-    font-size: var(--font-size-lg);
-    font-weight: 700;
+    object-fit: cover;
 }
 
 .brandName {
@@ -51,9 +47,7 @@
 
     color: #cbd5e1;
     font-size: var(--font-size-sm);
-    transition:
-        background-color 0.2s,
-        color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .link:hover {
@@ -65,4 +59,41 @@
     color: #ffffff;
     background-color: rgb(99 102 241 / 24%);
     font-weight: 600;
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .sidebar {
+        flex: none;
+        min-height: auto;
+        width: 100%;
+        padding: 12px var(--spacing-md);
+    }
+
+    .brand {
+        padding: 0;
+    }
+
+    .nav {
+        flex-direction: row;
+        gap: var(--spacing-sm);
+        margin-top: var(--spacing-md);
+    }
+
+    .link {
+        flex: 1;
+        justify-content: center;
+        padding: 0 var(--spacing-sm);
+    }
+}
+
+@media (max-width: 360px) {
+    .sidebar {
+        padding: 10px;
+    }
+
+    .brandName {
+        font-size: var(--font-size-md);
+    }
 }
