@@ -1,6 +1,6 @@
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import styles from "./PostsSkeleton.module.css";
+import styles from "./PostsPage.module.css";
 
 export const PostsSkeleton = () => {
     return (
