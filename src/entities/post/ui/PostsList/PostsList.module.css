@@ -24,10 +24,20 @@
     box-shadow: var(--shadow-md);
 }
 
+/* POST HEADER */
+
+.postHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+
 .postTitle {
     display: inline-flex;
     position: relative;
-    margin-bottom: var(--spacing-sm);
+    margin: 0;
     font-size: var(--font-size-lg);
     font-weight: 600;
 }
@@ -46,6 +56,8 @@
 .postTitle:hover::after {
     width: 100%;
 }
+
+/* POST CONTENT */
 
 .text {
     margin-bottom: var(--spacing-md);
@@ -66,4 +78,32 @@
     color: var(--color-primary);
     background-color: #eef2ff;
     font-size: var(--font-size-xs);
+}
+
+/* MODERATION STATUS */
+
+.statusBadge {
+    display: inline-block;
+    flex-shrink: 0;
+    width: fit-content;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.pending {
+    color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+}
+
+.approved {
+    color: var(--color-success);
+    background-color: var(--color-success-bg);
+}
+
+.rejected {
+    color: var(--color-danger);
+    background-color: var(--color-danger-bg);
 }

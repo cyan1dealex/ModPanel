@@ -19,7 +19,6 @@ export const PostModerationActions = ({ postId }) => {
     );
 
     const status = moderation?.status ?? "pending";
-    const reason = moderation?.reason ?? "";
 
     const [isRejecting, setIsRejecting] = useState(false);
     const [rejectionReason, setRejectionReason] = useState("");
@@ -58,16 +57,6 @@ export const PostModerationActions = ({ postId }) => {
 
     return (
         <div className={styles.actions}>
-            <p className={styles.status}>
-                Status: <strong>{status}</strong>
-            </p>
-
-            {status === "rejected" && (
-                <p className={styles.reason}>
-                    Reason: {reason}
-                </p>
-            )}
-
             {status === "pending" && (
                 <div className={styles.buttons}>
                     <button

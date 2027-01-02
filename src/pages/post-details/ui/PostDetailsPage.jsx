@@ -1,7 +1,9 @@
+import { useSelector } from "react-redux";
 import { Link, useParams, useLocation } from "react-router-dom";
 
 import { useGetPostByIdQuery } from "@/entities/post";
 import { PostModerationActions } from "@/features/post-moderation";
+
 import { PostDetailsSkeleton } from "./PostDetailsSkeleton";
 
 import styles from "./PostDetailsPage.module.css";
@@ -9,6 +11,8 @@ import styles from "./PostDetailsPage.module.css";
 export const PostDetailsPage = () => {
     const { postId } = useParams();
     const location = useLocation();
+
+    const moderation = useSelector((state) => state.moderation);
 
     const {
         data: post,
@@ -38,6 +42,9 @@ export const PostDetailsPage = () => {
         return <p>Publication not found.</p>;
     }
 
+    const postStatus = moderation[post.id]?.status || "pending";
+    const rejectReason = moderation[post.id]?.reason;
+
     return (
         <section className={styles.page}>
             <Link
@@ -49,15 +56,40 @@ export const PostDetailsPage = () => {
 
             <div className={styles.header}>
                 <div>
-                    <p className={styles.postId}>Publication #{post.id}</p>
-                    <h1 className={styles.title}>{post.title}</h1>
+                    <p className={styles.postId}>
+                        Publication #{post.id}
+                    </p>
+
+                    <h1 className={styles.title}>
+                        {post.title}
+                    </h1>
                 </div>
+            </div>
+
+            <div className={styles.status}>
+                <h2>Moderation status</h2>
+
+                <span
+                    className={`${styles.statusBadge} ${styles[postStatus]}`}
+                >
+                    {postStatus}
+                </span>
+
+                {postStatus === "rejected" && rejectReason && (
+                    <p className={styles.reason}>
+                        <strong>Rejection reason:</strong> {rejectReason}
+                    </p>
+                )}
+
+                <PostModerationActions postId={post.id} />
             </div>
 
             <article className={styles.content}>
                 <h2>Publication content</h2>
 
-                <p className={styles.body}>{post.body}</p>
+                <p className={styles.body}>
+                    {post.body}
+                </p>
 
                 <div className={styles.tags}>
                     {post.tags.map((tag) => (
@@ -89,12 +121,6 @@ export const PostDetailsPage = () => {
                     </div>
                 </div>
             </article>
-
-            <section className={styles.moderation}>
-                <h2>Moderation</h2>
-
-                <PostModerationActions postId={post.id} />
-            </section>
         </section>
     );
 };

@@ -34,8 +34,10 @@
     font-size: var(--font-size-2xl);
 }
 
+/* CONTENT */
+
 .content,
-.moderation {
+.status {
     padding: var(--spacing-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -44,8 +46,8 @@
 }
 
 .content h2,
-.moderation h2 {
-    margin-bottom: var(--spacing-md);
+.status h2 {
+    margin: 0 0 var(--spacing-md);
     color: var(--color-text-primary);
     font-size: var(--font-size-lg);
 }
@@ -95,8 +97,55 @@
     font-size: var(--font-size-lg);
 }
 
-.error {
+/* MODERATION STATUS */
+
+.status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+}
+
+.status h2 {
+    margin: 0;
+}
+
+.statusBadge {
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.pending {
+    color: var(--color-warning);
+    background-color: var(--color-warning-bg);
+}
+
+.approved {
+    color: var(--color-success);
+    background-color: var(--color-success-bg);
+}
+
+.rejected {
     color: var(--color-danger);
+    background-color: var(--color-danger-bg);
+}
+
+.reason {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+
+    max-height: 80px;
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
 }
 
 /* SKELETON */
@@ -117,4 +166,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+}
+
+/* ERROR */
+
+.error {
+    color: var(--color-danger);
 }
