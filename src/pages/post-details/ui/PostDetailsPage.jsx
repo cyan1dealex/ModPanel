@@ -1,8 +1,8 @@
-
 import { Link, useParams, useLocation } from "react-router-dom";
 
 import { useGetPostByIdQuery } from "@/entities/post";
 import { PostModerationActions } from "@/features/post-moderation";
+import { PostDetailsSkeleton } from "./PostDetailsSkeleton";
 
 import styles from "./PostDetailsPage.module.css";
 
@@ -18,7 +18,7 @@ export const PostDetailsPage = () => {
     } = useGetPostByIdQuery(postId);
 
     if (isLoading) {
-        return <p>Loading publication...</p>;
+        return <PostDetailsSkeleton />;
     }
 
     if (isError) {

@@ -98,3 +98,23 @@
 .error {
     color: var(--color-danger);
 }
+
+/* SKELETON */
+
+.skeletonHeader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.skeletonContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.skeletonModeration {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
